@@ -33,11 +33,10 @@ std::vector<PointPair> PointLoader::LoadFromFile(const std::string& filepath) {
 void PointLoader::SplitPoints(const std::vector<PointPair>& allPoints,
     std::vector<PointPair>& modelPoints,
     std::vector<PointPair>& testPoints,
+    std::mt19937& gen,
     double modelRatio) {
-    // 무작위 셔플 추가
+    // 무작위 셔플 (시드는 호출부에서 관리 → 같은 시드면 같은 분할 재현)
     std::vector<PointPair> shuffled = allPoints;
-    std::random_device rd;
-    std::mt19937 gen(rd());
     std::shuffle(shuffled.begin(), shuffled.end(), gen);
 
     size_t modelSize = static_cast<size_t>(shuffled.size() * modelRatio);
