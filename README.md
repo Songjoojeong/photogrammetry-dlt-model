@@ -31,6 +31,9 @@
 
 각 폴더의 `output.txt`에 실행 결과가 있습니다. Part 2와 Part 3은 결정적이라 다시 실행해도 같은 값이 나옵니다.
 Part 1은 `std::random_device`로 모델점/검사점을 무작위 분할하므로 실행할 때마다 값이 달라지며, `output.txt`는 보고서 제출 당시 실행 결과입니다.
+지금 코드는 사용한 분할 시드를 출력하며, `./part1_transform 42`처럼 시드를 인자로 주면 같은 분할을 재현합니다. Homography는 Hartley 정규화 후 QR로 풀도록 바뀌어, `output.txt`(정규화 전 코드로 낸 값)와는 같은 분할이어도 값이 다를 수 있습니다.
+
+DLT(Part 2)와 정밀 센서 모델(Part 3)은 검사점 집합이 다릅니다(Part 2: 6점, Part 3: Part 2의 모델점 1개를 포함한 7점). 두 RMSE를 직접 비교할 때 이 차이를 감안해야 합니다.
 
 ## 빌드
 
@@ -38,7 +41,7 @@ Part 1은 `std::random_device`로 모델점/검사점을 무작위 분할하므�
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build
 cd build
-./part1_transform   # points_*.txt는 build 폴더로 자동 복사됨
+./part1_transform   # points_*.txt는 build 폴더로 자동 복사됨 (시드 고정: ./part1_transform 42)
 ./part2_dlt
 ./part3_sensor
 ```

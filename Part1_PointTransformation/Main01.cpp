@@ -1,14 +1,16 @@
 #include <iostream>
 #include <iomanip>
+#include <random>
+#include <string>
 #include "PointLoader.h"
 #include "TransformModel.h"
 
 // 변환 모델 평가 함수
-void RunEvaluation(const std::string& name, const std::vector<PointPair>& points)
+void RunEvaluation(const std::string& name, const std::vector<PointPair>& points, std::mt19937& gen)
 {
     // 대응점을 모델링용/검사용으로 50:50 무작위 분할
     std::vector<PointPair> modelPoints, testPoints;
-    PointLoader::SplitPoints(points, modelPoints, testPoints, 0.5);
+    PointLoader::SplitPoints(points, modelPoints, testPoints, gen, 0.5);
 
     // Affine 변환
     AffineParams affine = AffineModel::Estimate(modelPoints);
@@ -51,21 +53,27 @@ void RunEvaluation(const std::string& name, const std::vector<PointPair>& points
     std::cout << "[Homography 변환] 모델점 RMSE: " << rmse_model_homo << " | 검사점 RMSE: " << rmse_test_homo << std::endl;
 }
 
-int main() {
+int main(int argc, char* argv[]) {
+    // 분할 시드: 인자로 주면 그 값, 없으면 무작위. 사용한 시드를 출력해 결과를 재현할 수 있게 함
+    unsigned int seed = (argc > 1) ? static_cast<unsigned int>(std::stoul(argv[1]))
+                                   : std::random_device{}();
+    std::cout << "[Info] split seed: " << seed << std::endl;
+    std::mt19937 gen(seed);
+
     // 대응점 파일 불러오기
     std::vector<PointPair> roofPoints = PointLoader::LoadFromFile("points_roof.txt");
     std::vector<PointPair> groundPoints = PointLoader::LoadFromFile("points_ground.txt");
 
     // 지붕 점만 평가
-    RunEvaluation("A - 지붕 점만", roofPoints);
+    RunEvaluation("A - 지붕 점만", roofPoints, gen);
 
     // 바닥 점만 평가
-    RunEvaluation("B - 바닥 점만", groundPoints);
+    RunEvaluation("B - 바닥 점만", groundPoints, gen);
 
     // 지붕 + 바닥 점 전체로 평가
     std::vector<PointPair> combinedPoints = roofPoints;
     combinedPoints.insert(combinedPoints.end(), groundPoints.begin(), groundPoints.end());
-    RunEvaluation("C - 지붕 + 바닥", combinedPoints);
+    RunEvaluation("C - 지붕 + 바닥", combinedPoints, gen);
 
     return 0;
 }

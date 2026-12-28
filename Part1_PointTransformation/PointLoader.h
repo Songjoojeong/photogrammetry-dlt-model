@@ -1,6 +1,7 @@
 #pragma once
 #include <vector>
 #include <string>
+#include <random>
 
 struct Point2D {
     double x;
@@ -18,5 +19,6 @@ public:
     static void SplitPoints(const std::vector<PointPair>& allPoints,
         std::vector<PointPair>& modelPoints,
         std::vector<PointPair>& testPoints,
+        std::mt19937& gen,
         double modelRatio = 0.5);
 };
